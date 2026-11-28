@@ -10,6 +10,7 @@ import {
   updateCollection as updateCollectionInDb,
   type CollectionSummary,
 } from "@/lib/db/collections";
+import { canCreateCollection, COLLECTION_LIMIT_ERROR } from "@/lib/usage-limits";
 import { isFavoriteSchema } from "@/lib/validations/items";
 import {
   collectionIdSchema,
@@ -21,7 +22,7 @@ import {
 
 export type CreateCollectionResult =
   | { success: true; data: CollectionSummary }
-  | { success: false; error: string };
+  | { success: false; error: string; code?: "LIMIT_REACHED" };
 
 export type UpdateCollectionResult =
   | { success: true; data: CollectionSummary }
@@ -51,6 +52,9 @@ export async function createCollection(
   }
 
   try {
+    if (!(await canCreateCollection(session.user.id, session.user.isPro))) {
+      return { success: false, error: COLLECTION_LIMIT_ERROR, code: "LIMIT_REACHED" };
+    }
     const collection = await createCollectionInDb(session.user.id, parsed.data);
     return { success: true, data: collection };
   } catch (error) {

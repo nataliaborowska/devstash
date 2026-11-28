@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getHomepageLinks, NAV_ACTIONS, PRICING_PLANS } from "@/lib/homepage";
+import { getHomepageLinks, getUpgradeHref, NAV_ACTIONS, PRICING_PLANS } from "@/lib/homepage";
 
 function getPlan(id: "free" | "pro") {
   const plan = PRICING_PLANS.find((p) => p.id === id);
@@ -33,6 +33,13 @@ describe("NAV_ACTIONS", () => {
   });
 });
 
+describe("getUpgradeHref", () => {
+  it("links to the Settings billing section with the period preselected", () => {
+    expect(getUpgradeHref("monthly")).toBe("/settings?upgrade=monthly#billing");
+    expect(getUpgradeHref("yearly")).toBe("/settings?upgrade=yearly#billing");
+  });
+});
+
 describe("getHomepageLinks", () => {
   it("sends signed-out visitors to sign in and register", () => {
     const links = getHomepageLinks(false);
@@ -41,6 +48,7 @@ describe("getHomepageLinks", () => {
     expect(links.ctaPrimary.href).toBe("/register");
     expect(links.plans.free.href).toBe("/register");
     expect(links.plans.pro.href).toBe("/register");
+    expect(links.plans.pro.periodHrefs).toBeUndefined();
   });
 
   it("sends signed-in visitors to the app", () => {
@@ -49,7 +57,11 @@ describe("getHomepageLinks", () => {
     expect(links.heroPrimary.href).toBe("/dashboard");
     expect(links.ctaPrimary.href).toBe("/dashboard");
     expect(links.plans.free.href).toBe("/dashboard");
-    expect(links.plans.pro.href).toBe("/settings");
+    expect(links.plans.pro.href).toBe("/settings?upgrade=monthly#billing");
+    expect(links.plans.pro.periodHrefs).toEqual({
+      monthly: "/settings?upgrade=monthly#billing",
+      yearly: "/settings?upgrade=yearly#billing",
+    });
   });
 
   it("only links the footer to pages that exist", () => {

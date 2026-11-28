@@ -5,6 +5,7 @@ import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { auth, signIn, signOut } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { getStripe } from "@/lib/stripe";
 import { changePasswordSchema } from "@/lib/validations/auth";
 
 export interface ProfileActionResult {
@@ -67,6 +68,24 @@ export async function deleteAccount(): Promise<ProfileActionResult> {
   const session = await auth();
   if (!session?.user?.id) return { success: false, error: "You must be signed in" };
   const userId = session.user.id;
+
+  // Cancel billing first and fail closed, so a deleted user is never left with a live subscription.
+  // The Stripe Customer is kept for invoice history; the follow-up webhook finds no user and does nothing.
+  try {
+    const billing = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { stripeSubscriptionId: true },
+    });
+    if (billing?.stripeSubscriptionId) {
+      await getStripe().subscriptions.cancel(billing.stripeSubscriptionId);
+    }
+  } catch (error) {
+    console.error(error);
+    return {
+      success: false,
+      error: "Could not cancel your subscription, so your account was not deleted. Please try again.",
+    };
+  }
 
   try {
     await prisma.$transaction(async (tx) => {

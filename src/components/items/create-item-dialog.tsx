@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { createItem } from "@/actions/items";
+import { toastActionError } from "@/lib/upgrade-toast";
 import { CollectionSelect } from "@/components/collections/collection-select";
 import { DetailSection } from "@/components/items/item-detail-sections";
 import { CodeEditor } from "@/components/shared/code-editor";
@@ -103,7 +104,7 @@ function CreateItemForm({ itemTypes, initialType, onCreated }: CreateItemFormPro
       });
 
       if (!result.success) {
-        toast.error(result.error);
+        toastActionError(result, (href) => router.push(href));
         return;
       }
 

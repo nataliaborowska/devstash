@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChevronsUpDown, LogOut, Settings, User } from "lucide-react";
 import { signOutAction } from "@/actions/auth";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,7 +35,14 @@ export function UserMenu({ user, compact = false, onNavigate }: UserMenuProps) {
         {!compact && (
           <>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-medium leading-tight">{user.name ?? user.email}</p>
+              <p className="flex items-center gap-1.5 text-xs font-medium leading-tight">
+                <span className="truncate">{user.name ?? user.email}</span>
+                {user.isPro && (
+                  <Badge className="h-4 shrink-0 bg-violet-600 px-1 text-[9px] uppercase tracking-wide text-white">
+                    Pro
+                  </Badge>
+                )}
+              </p>
               {user.name && (
                 <p className="truncate text-[11px] leading-tight text-muted-foreground">{user.email}</p>
               )}

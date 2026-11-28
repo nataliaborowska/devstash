@@ -9,12 +9,13 @@ export type SidebarUser = {
   name: string | null
   email: string
   image: string | null
+  isPro: boolean
 }
 
 export async function getSidebarUser(userId: string): Promise<SidebarUser | null> {
   return prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, name: true, email: true, image: true },
+    select: { id: true, name: true, email: true, image: true, isPro: true },
   })
 }
 
@@ -26,7 +27,15 @@ export type ProfileUser = SidebarUser & {
 export async function getProfileUser(userId: string): Promise<ProfileUser | null> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, name: true, email: true, image: true, createdAt: true, password: true },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      image: true,
+      isPro: true,
+      createdAt: true,
+      password: true,
+    },
   })
   if (!user) return null
 

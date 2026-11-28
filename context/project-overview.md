@@ -494,10 +494,10 @@ devstash/
 - [ ] Tags _(partial: added and edited on items; no tag browsing or filtering yet)_
 - [x] Favorites & pinned
 - [ ] Recently used
-- [ ] Free tier limits enforced
+- [x] Free tier limits enforced
 
 ### Pro Phase
-- [ ] Stripe billing + upgrade flow
+- [x] Stripe billing + upgrade flow
 - [ ] AI features (auto-tag, summary, explain, optimize)
 - [ ] Custom item types
 - [ ] File uploads (Cloudflare R2)
@@ -610,4 +610,4 @@ git switch -c lesson-03-items-crud
 
 ## Status
 
-> 🟢 **In Development** — auth (email + GitHub, email verification, password reset, rate limiting), items CRUD for text types, collections with multi-collection items, the code and Markdown editors, global search, and favorites/pins are in place; tags, file uploads, and free tier limits are next.
+> 🟢 **In Development** — auth (email + GitHub, email verification, password reset, rate limiting), items CRUD for text types, collections with multi-collection items, the code and Markdown editors, global search, favorites/pins, Stripe Pro billing, and free tier limits are in place; tags, file uploads, and AI features are next.

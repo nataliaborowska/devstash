@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { FolderPlus } from "lucide-react";
 import { toast } from "sonner";
 import { createCollection } from "@/actions/collections";
+import { toastActionError } from "@/lib/upgrade-toast";
 import { DetailSection } from "@/components/items/item-detail-sections";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,7 +48,7 @@ function CreateCollectionForm({ onCreated, onPendingChange }: CreateCollectionFo
       onPendingChange(false);
 
       if (!result.success) {
-        toast.error(result.error);
+        toastActionError(result, (href) => router.push(href));
         return;
       }
 

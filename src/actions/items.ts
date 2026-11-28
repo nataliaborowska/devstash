@@ -10,6 +10,7 @@ import {
   updateItem as updateItemInDb,
   type ItemDetail,
 } from "@/lib/db/items";
+import { canCreateItem, ITEM_LIMIT_ERROR } from "@/lib/usage-limits";
 import {
   createItemSchema,
   isFavoriteSchema,
@@ -22,7 +23,7 @@ import {
 
 export type CreateItemResult =
   | { success: true; data: ItemDetail }
-  | { success: false; error: string };
+  | { success: false; error: string; code?: "LIMIT_REACHED" };
 
 export type UpdateItemResult =
   | { success: true; data: ItemDetail }
@@ -57,6 +58,9 @@ export async function createItem(data: CreateItemInput): Promise<CreateItemResul
   }
 
   try {
+    if (!(await canCreateItem(session.user.id, session.user.isPro))) {
+      return { success: false, error: ITEM_LIMIT_ERROR, code: "LIMIT_REACHED" };
+    }
     if (!(await canUseCollections(session.user.id, parsed.data.collectionIds))) {
       return { success: false, error: COLLECTION_NOT_FOUND };
     }
