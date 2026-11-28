@@ -1,32 +1,16 @@
-# Current Feature: Stripe Integration — Phase 1: Core Infrastructure
+# Current Feature
+
+<!-- Describe the current feature being worked on -->
 
 ## Status
 
-In Progress
-
 ## Goals
 
-- `stripe` server SDK installed (no `@stripe/stripe-js`); app still builds and runs with no `STRIPE_*` env vars set
-- `src/lib/stripe.ts`: `BillingInterval`, lazy `getStripe()` singleton (clear error without `STRIPE_SECRET_KEY`, SDK default `apiVersion`), `getPriceId(interval)`, `getAppUrl()` (`AUTH_URL` without trailing slash, localhost fallback outside production, throws in production, never from headers), `isActiveSubscriptionStatus(status)` (`active`/`trialing`/`past_due` true)
-- `src/lib/usage-limits.ts`: `FREE_ITEM_LIMIT = 50`, `FREE_COLLECTION_LIMIT = 3`, `ITEM_LIMIT_ERROR` / `COLLECTION_LIMIT_ERROR`, pure `isUnderLimit` and `getUsageSummary` (`limit: null` for Pro), owner-scoped `canCreateItem` / `canCreateCollection` (no query for Pro)
-- `src/lib/db/billing.ts`: `BillingUser` type, `getBillingUser`, `setStripeCustomerId`, `findUserIdForCustomer` (customer id first, then metadata user id, else `null`), `updateSubscriptionState`
-- `src/lib/validations/billing.ts`: `BILLING_INTERVALS`, `billingIntervalSchema`, `checkoutSessionIdSchema` (`/^cs_(test|live)_[A-Za-z0-9]+$/`)
-- Session `isPro` sync: `getTokenUserState(userId)` replaces `getPasswordChangedAt` in `src/auth.ts` (one query selecting `passwordChangedAt` + `isPro`), token gets `isPro` on sign-in and every check while keeping password-change revocation; `auth.config.ts` session callback sets `session.user.isPro = token.isPro === true`; `next-auth.d.ts` types extended
-- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_MONTHLY`, `STRIPE_PRICE_ID_YEARLY` added to `.env` (test mode) and documented for production/Vercel
-- Unit tests: `usage-limits.test.ts` (required), `stripe.test.ts`, `db/billing.test.ts`, `validations/billing.test.ts`
-- Manual check: setting `isPro = true` on the Neon development branch updates `session.user.isPro` without signing out; password-change revocation still works
-- `npm test`, `npm run lint`, `npm run build` (with `STRIPE_*` unset) all pass
+<!-- Bullet points of what success looks like -->
 
 ## Notes
 
-- Spec: `context/features/stripe-phase-1-spec.md`; reference `docs/stripe-integration-plan.md` (§2, §4, §6.1–6.3, §6.7, §7.2) and `context/research/stripe-integration-research.md`
-- No schema migration: `User` already has `isPro`, `stripeCustomerId @unique`, `stripeSubscriptionId @unique`; don't touch `prisma/schema.prisma`
-- No visible behavior change: limits defined but **not enforced**; no UI, no webhook route, no checkout (all Phase 2)
-- Read only `status`, `id`, `customer`, `metadata` from subscriptions; don't use subscription `current_period_end`
-- Limits policy: over-limit users keep their data; only new creates are blocked; updates/deletes never limited; count-then-insert races acceptable (soft limit)
-- Gate on `session.user.isPro` in server actions/route handlers, never in the proxy; keep `src/proxy.ts` unchanged
-- Don't rely on `trigger === "update"` for session refresh; widen the existing per-check user query instead
-- Stripe Dashboard (test mode): create **DevStash Pro** product with $8/month and $72/year prices per plan §8 steps 1–3, copy secret key and price IDs into `.env`
+<!-- Additional context, constraints, or details from spec -->
 
 ## History
 
@@ -78,3 +62,4 @@ In Progress
 - **2026-11-25** — Responsive top bar complete: the dashboard top bar no longer overflows on small screens (at 375px it needed 532px because the `flex-1` search wrapper's default `min-width: auto` held it at 286px); search wrapper gets `min-w-0` and the actions group `shrink-0`; below `sm` the search is a right-aligned magnifier icon button opening the same Cmd+K palette and the "DevStash" wordmark is hidden (DS mark stays); `sm`–`md` shows a shorter "Search..." placeholder; below `md` New Collection and New Item are square icon-only buttons (`ICON_ONLY_BELOW_MD`) via a new optional `labelClassName` prop on `CreateItemButton` (default `hidden sm:inline` keeps `/items/[type]` headers unchanged) and `CreateCollectionButton` (label always shown by default, so `/collections` is unchanged), both now with `aria-label` and `title`; Favorites star stays visible at all widths since the sidebar has no `/favorites` link; desktop unchanged
 - **2026-11-28** — Mobile UI fixes complete (from the ui-reviewer audit): homepage no longer scrolls horizontally at 375px (AI section `grid-cols-1` + `min-w-0`); 44px touch targets on mobile for the dashboard top bar, collection card actions menu (now visible on touch below `md`), item drawer action bar (icon-only below `sm`, sr-only labels), drawer Delete and sheet Close buttons, edit-mode Save/Cancel, homepage `LinkButton`, Monthly/Yearly toggle, and footer links (editor copy buttons 40px); dashboard stat labels wrap instead of truncating (icon box hidden below `sm`); dashboard Pinned and Recent items use a 1/2/3-column grid with a matching skeleton; mobile sidebar sheet has a DevStash header row (and title) so Close no longer overlaps "Types"; code editor capped at 240px and Markdown editor/preview at `max-h-60` below `sm`; delete item confirm button is solid red; hero paragraph uses `text-balance`; Monaco accessible-label finding was a false positive; added the `ui-reviewer` agent (`.claude/agents/ui-reviewer.md`)
 - **2026-11-28** — Auth nav & logo complete: `/sign-in` and `/register` show the homepage top nav via a new `AuthPageShell` (`src/components/auth/auth-page-shell.tsx`, content offset below the fixed 64px nav); homepage `NAV_LINKS` and footer Features/Pricing links now use `/#features` and `/#pricing` so they work from any page; new shared `LogoMark` (`src/components/shared/logo-mark.tsx`, gradient blue-to-violet box with the Lucide `Layers` icon, `sm`/`md`/`lg` sizes) replaces the violet "DS" box in the dashboard top bar, mobile sidebar sheet header, and `AuthCard`, and is reused by the homepage `Logo`; `/forgot-password` and `/reset-password` keep the card mark without the nav; links unit test updated
+- **2026-11-28** — Stripe Phase 1 complete: `stripe` server SDK installed; `src/lib/stripe.ts` with a lazy `getStripe()` singleton (SDK default API version, so builds and pages work without `STRIPE_*` vars), `getPriceId(interval)`, `getAppUrl()` (`AUTH_URL` minus trailing slashes, localhost fallback outside production, throws in production, never from headers), and `isActiveSubscriptionStatus` (`active`/`trialing`/`past_due` grant Pro); `src/lib/usage-limits.ts` with `FREE_ITEM_LIMIT` (50), `FREE_COLLECTION_LIMIT` (3), `ITEM_LIMIT_ERROR`/`COLLECTION_LIMIT_ERROR`, pure `isUnderLimit` and `getUsageSummary` (`limit: null` for Pro), and owner-scoped `canCreateItem`/`canCreateCollection` (no query for Pro), defined but not enforced yet; `src/lib/db/billing.ts` (`BillingUser`, `getBillingUser`, `setStripeCustomerId`, `findUserIdForCustomer` by customer then metadata user id, `updateSubscriptionState`); `src/lib/validations/billing.ts` (`BILLING_INTERVALS`, `billingIntervalSchema`, `checkoutSessionIdSchema`); `isPro` synced into the JWT and `session.user.isPro` via `getTokenUserState` in `src/auth.ts`, which widens the existing per-check `passwordChangedAt` query so subscription changes apply without signing out; test-mode `STRIPE_*` keys and the DevStash Pro $8/month and $72/year prices set up in `.env` (production/Vercel env vars still to add); Stripe integration plan, research, and phase 1/2 specs added; unit tests for the limits, Stripe helpers, billing queries, and schemas
