@@ -8,11 +8,19 @@ import { isEmailVerificationEnabled } from "@/lib/feature-flags";
 import { prisma } from "@/lib/prisma";
 import authConfig from "@/auth.config";
 
-/** The user's password-change time as a JWT-friendly value, or `undefined` if the user no longer exists. */
-async function getPasswordChangedAt(userId: string): Promise<number | null | undefined> {
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { passwordChangedAt: true } });
+interface TokenUserState {
+  passwordChangedAt: number | null;
+  isPro: boolean;
+}
+
+/** The user's password-change time (JWT-friendly) and Pro status, or `undefined` if the user no longer exists. */
+async function getTokenUserState(userId: string): Promise<TokenUserState | undefined> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { passwordChangedAt: true, isPro: true },
+  });
   if (!user) return undefined;
-  return user.passwordChangedAt?.getTime() ?? null;
+  return { passwordChangedAt: user.passwordChangedAt?.getTime() ?? null, isPro: user.isPro };
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -23,18 +31,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     ...authConfig.callbacks,
     // JWTs can't be revoked, so each token records the password-change time it was issued under and
     // is rejected once that changes — a password reset or change signs out every other session.
+    // The same read refreshes `isPro`, so a subscription change shows up without signing out.
     async jwt({ token, user }) {
       if (user?.id) {
+        const state = await getTokenUserState(user.id);
         token.id = user.id;
-        token.passwordChangedAt = (await getPasswordChangedAt(user.id)) ?? null;
+        token.passwordChangedAt = state?.passwordChangedAt ?? null;
+        token.isPro = state?.isPro ?? false;
         return token;
       }
       if (typeof token.id !== "string") return token;
 
-      const passwordChangedAt = await getPasswordChangedAt(token.id);
-      if (passwordChangedAt === undefined || passwordChangedAt !== (token.passwordChangedAt ?? null)) {
+      const state = await getTokenUserState(token.id);
+      if (!state || state.passwordChangedAt !== (token.passwordChangedAt ?? null)) {
         return null;
       }
+      token.isPro = state.isPro;
       return token;
     },
   },

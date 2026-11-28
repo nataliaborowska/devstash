@@ -27,6 +27,7 @@ export default {
     },
     session({ session, token }) {
       if (token.id) session.user.id = token.id as string;
+      session.user.isPro = token.isPro === true;
       return session;
     },
   },
