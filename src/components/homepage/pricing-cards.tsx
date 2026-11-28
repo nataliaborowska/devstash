@@ -71,7 +71,7 @@ export function PricingCards({ planLinks }: PricingCardsProps) {
               <div className="mb-8 flex-1">
                 <Checklist items={plan.features} />
               </div>
-              <LinkButton href={link.href} variant={plan.featured ? "primary" : "outline"} className="w-full">
+              <LinkButton href={link.periodHrefs?.[billing] ?? link.href} variant={plan.featured ? "primary" : "outline"} className="w-full">
                 {link.label}
               </LinkButton>
             </article>

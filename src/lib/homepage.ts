@@ -162,10 +162,15 @@ export interface HomepageLink {
   href: string;
 }
 
+export interface PlanLink extends HomepageLink {
+  /** Per-billing-period targets; `href` is used when absent. */
+  periodHrefs?: Record<BillingPeriod, string>;
+}
+
 export interface HomepageLinks {
   heroPrimary: HomepageLink;
   ctaPrimary: HomepageLink;
-  plans: Record<PricingPlan["id"], HomepageLink>;
+  plans: Record<PricingPlan["id"], PlanLink>;
   footer: { title: string; links: HomepageLink[] }[];
 }
 
@@ -180,8 +185,12 @@ export const NAV_ACTIONS = {
   getStarted: { label: "Get Started", href: "/register" },
 } as const satisfies Record<string, HomepageLink>;
 
+export function getUpgradeHref(period: BillingPeriod): string {
+  return `/settings?upgrade=${period}#billing`;
+}
+
 // Where each homepage CTA goes, depending on whether the visitor is signed in.
-// Stripe isn't built yet, so "Upgrade to Pro" goes to registration or settings.
+// Signed-in visitors upgrade from the Settings billing section with the chosen period preselected.
 export function getHomepageLinks(isSignedIn: boolean): HomepageLinks {
   if (isSignedIn) {
     return {
@@ -189,7 +198,11 @@ export function getHomepageLinks(isSignedIn: boolean): HomepageLinks {
       ctaPrimary: { label: "Go to Dashboard", href: "/dashboard" },
       plans: {
         free: { label: "Go to Dashboard", href: "/dashboard" },
-        pro: { label: "Upgrade to Pro", href: "/settings" },
+        pro: {
+          label: "Upgrade to Pro",
+          href: getUpgradeHref("monthly"),
+          periodHrefs: { monthly: getUpgradeHref("monthly"), yearly: getUpgradeHref("yearly") },
+        },
       },
       footer: [
         { title: "Product", links: [FEATURES_LINK, PRICING_LINK] },

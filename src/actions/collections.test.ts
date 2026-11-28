@@ -8,6 +8,7 @@ import {
   setCollectionFavorite,
   updateCollection as updateCollectionInDb,
 } from "@/lib/db/collections";
+import { canCreateCollection, COLLECTION_LIMIT_ERROR } from "@/lib/usage-limits";
 import {
   createCollection,
   deleteCollection,
@@ -28,8 +29,14 @@ vi.mock("@/lib/db/collections", () => ({
   deleteCollection: vi.fn(),
   setCollectionFavorite: vi.fn(),
 }));
+vi.mock("@/lib/usage-limits", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/usage-limits")>()),
+  canCreateCollection: vi.fn(),
+}));
 
-const mockAuth = vi.mocked(auth as unknown as () => Promise<{ user: { id: string } } | null>);
+type MockSession = { user: { id: string; isPro?: boolean } } | null;
+const mockAuth = vi.mocked(auth as unknown as () => Promise<MockSession>);
+const mockCanCreateCollection = vi.mocked(canCreateCollection);
 const mockCreateCollectionInDb = vi.mocked(createCollectionInDb);
 const mockUpdateCollectionInDb = vi.mocked(updateCollectionInDb);
 const mockDeleteCollectionInDb = vi.mocked(deleteCollectionInDb);
@@ -44,8 +51,29 @@ const createdCollection = {
 
 describe("createCollection", () => {
   beforeEach(() => {
-    mockAuth.mockResolvedValue({ user: { id: "user-1" } });
+    mockAuth.mockResolvedValue({ user: { id: "user-1", isPro: false } });
     mockCreateCollectionInDb.mockResolvedValue(createdCollection);
+    mockCanCreateCollection.mockResolvedValue(true);
+  });
+
+  it("blocks a free user at the collection limit without inserting", async () => {
+    mockCanCreateCollection.mockResolvedValue(false);
+    const result = await createCollection({ name: "React Patterns" });
+    expect(result).toEqual({ success: false, error: COLLECTION_LIMIT_ERROR, code: "LIMIT_REACHED" });
+    expect(mockCanCreateCollection).toHaveBeenCalledWith("user-1", false);
+    expect(mockCreateCollectionInDb).not.toHaveBeenCalled();
+  });
+
+  it("creates the collection for a free user under the limit", async () => {
+    const result = await createCollection({ name: "React Patterns" });
+    expect(result).toEqual({ success: true, data: createdCollection });
+  });
+
+  it("passes Pro status to the limit check and creates the collection", async () => {
+    mockAuth.mockResolvedValue({ user: { id: "user-1", isPro: true } });
+    const result = await createCollection({ name: "React Patterns" });
+    expect(result).toEqual({ success: true, data: createdCollection });
+    expect(mockCanCreateCollection).toHaveBeenCalledWith("user-1", true);
   });
 
   it("requires a signed-in user", async () => {

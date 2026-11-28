@@ -9,6 +9,7 @@ import {
   type ItemDetail,
 } from "@/lib/db/items";
 import { userOwnsCollections } from "@/lib/db/collections";
+import { canCreateItem, ITEM_LIMIT_ERROR } from "@/lib/usage-limits";
 import {
   createItem,
   deleteItem,
@@ -26,8 +27,14 @@ vi.mock("@/lib/db/items", () => ({
   setItemPinned: vi.fn(),
 }));
 vi.mock("@/lib/db/collections", () => ({ userOwnsCollections: vi.fn() }));
+vi.mock("@/lib/usage-limits", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/usage-limits")>()),
+  canCreateItem: vi.fn(),
+}));
 
-const mockAuth = vi.mocked(auth as unknown as () => Promise<{ user: { id: string } } | null>);
+type MockSession = { user: { id: string; isPro?: boolean } } | null;
+const mockAuth = vi.mocked(auth as unknown as () => Promise<MockSession>);
+const mockCanCreateItem = vi.mocked(canCreateItem);
 const mockCreateItemInDb = vi.mocked(createItemInDb);
 const mockUpdateItemInDb = vi.mocked(updateItemInDb);
 const mockDeleteItemInDb = vi.mocked(deleteItemInDb);
@@ -209,8 +216,30 @@ describe("createItem", () => {
   const createdItem = { id: "item-new", title: "useAuth Hook" } as ItemDetail;
 
   beforeEach(() => {
-    mockAuth.mockResolvedValue({ user: { id: "user-1" } });
+    mockAuth.mockResolvedValue({ user: { id: "user-1", isPro: false } });
     mockCreateItemInDb.mockResolvedValue(createdItem);
+    mockCanCreateItem.mockResolvedValue(true);
+  });
+
+  it("blocks a free user at the item limit without inserting", async () => {
+    mockCanCreateItem.mockResolvedValue(false);
+    const result = await createItem(snippetInput);
+    expect(result).toEqual({ success: false, error: ITEM_LIMIT_ERROR, code: "LIMIT_REACHED" });
+    expect(mockCanCreateItem).toHaveBeenCalledWith("user-1", false);
+    expect(mockCreateItemInDb).not.toHaveBeenCalled();
+  });
+
+  it("creates the item for a free user under the limit", async () => {
+    const result = await createItem(snippetInput);
+    expect(result).toEqual({ success: true, data: createdItem });
+    expect(mockCanCreateItem).toHaveBeenCalledWith("user-1", false);
+  });
+
+  it("passes Pro status to the limit check and creates the item", async () => {
+    mockAuth.mockResolvedValue({ user: { id: "user-1", isPro: true } });
+    const result = await createItem(snippetInput);
+    expect(result).toEqual({ success: true, data: createdItem });
+    expect(mockCanCreateItem).toHaveBeenCalledWith("user-1", true);
   });
 
   it("requires a signed-in user", async () => {

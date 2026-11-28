@@ -1,16 +1,34 @@
-# Current Feature
-
-<!-- Describe the current feature being worked on -->
+# Current Feature: Stripe Phase 2 — Integration & UI
 
 ## Status
 
+In Progress
+
 ## Goals
 
-<!-- Bullet points of what success looks like -->
+- `src/lib/billing.ts`: `syncSubscription` (resolve user via `findUserIdForCustomer`, unknown → `null`, write `isPro`/`stripeCustomerId`/`stripeSubscriptionId`, id cleared on `canceled`/`incomplete_expired`), `syncSubscriptionById`, `HANDLED_EVENTS` (`checkout.session.completed`, `customer.subscription.created|updated|deleted|paused|resumed`), `handleStripeEvent` (ignores unhandled types and non-subscription checkouts, always re-fetches the subscription); no `invoice.*` handlers
+- `POST /api/webhooks/stripe` (`src/app/api/webhooks/stripe/route.ts`): raw body via `request.text()`, `constructEvent` with `STRIPE_WEBHOOK_SECRET`; missing signature/secret or invalid → 400, handler error → 500, success → `200 { success: true, data: { received: true } }`; Node runtime, not in proxy matcher, not rate limited, thin wrapper
+- `src/actions/billing.ts`: `createCheckoutSession(interval)` (rejects Pro, get-or-create Customer with `metadata.userId` + idempotency key `customer-create-<userId>`, hosted subscription Checkout with `client_reference_id`, `subscription_data.metadata.userId`, `allow_promotion_codes`, success/cancel URLs from `AUTH_URL`), `createPortalSession()` (requires customer, returns to `/settings#billing`), `syncCheckoutSession(sessionId)` (validated, expands subscription, rejects other users' sessions, returns `{ isPro }`)
+- Free tier enforced: `createItem` / `createCollection` return `{ success: false, error, code: "LIMIT_REACHED" }` via `canCreateItem` / `canCreateCollection`; create dialogs show an error toast with an **Upgrade** action → `/settings#billing` and stay open; update/delete/favorite/pin unchanged
+- `deleteAccount` cancels an existing Stripe subscription first and fails closed if Stripe throws (Customer kept)
+- `/settings`: reads `checkout`, `session_id`, `upgrade`; `checkout=success` + `session_id` syncs server-side then redirects to `/settings?checkout=done#billing` (redirect outside try/catch); loads `getBillingUser` + `getUserUsageStats` alongside `getProfileUser`; subtitle "Manage your editor, plan, and account"
+- `BillingSection` (`src/components/settings/billing-section.tsx`, client, `id="billing"`, `scroll-mt-20`, between Editor Preferences and Account): Free shows usage rows (highlighted at limit), Monthly/Yearly toggle, "Upgrade to Pro" with $8/month or $72/year ("Save 25%") from `PRICING_PLANS`; Pro shows badge, "Unlimited items and collections", **Manage subscription**; `useTransition` "Redirecting…" then `window.location.assign`; one-time "Welcome to Pro!" / "Checkout canceled" toasts then `router.replace("/settings#billing")`; Account-section row styling, 44px mobile touch targets
+- Entry points: homepage signed-in Pro CTA → `/settings?upgrade=monthly#billing`, `pricing-cards.tsx` passes the selected interval; "Stripe isn't built yet" comment removed; user menu shows a "PRO" badge (`isPro` in `getSidebarUser` / `SidebarUser`)
+- Unit tests: `src/lib/billing.test.ts`, `src/actions/billing.test.ts`, limit cases in `items.test.ts` / `collections.test.ts`, Stripe cancel cases in `profile.test.ts`, updated `homepage.test.ts`
+- `npm test`, `npm run lint`, `npm run build` pass
 
 ## Notes
 
-<!-- Additional context, constraints, or details from spec -->
+- Spec: `context/features/stripe-phase-2-spec.md`; reference `docs/stripe-integration-plan.md` (§5, §6.4–6.6, §6.8–6.9, §7.3–7.8, §8, §9)
+- Webhook is the source of truth; the Checkout success redirect also syncs so Pro shows immediately (the `jwt` callback re-reads `isPro`)
+- Cancel at period end keeps Pro until the period ends; `past_due` keeps Pro during retries
+- Existing over-limit data is untouched (users can still edit/delete)
+- No schema migration; don't store period end or price; Stripe Tax out of scope
+- Stripe Dashboard setup (manual): save Customer Portal config (payment methods, invoices, cancel at period end, switch between the two prices), Smart Retries on with cancel after final failure, production webhook with the six events + `STRIPE_WEBHOOK_SECRET` in Vercel
+- Local: `stripe login`, then `stripe listen --forward-to localhost:3000/api/webhooks/stripe`, put the `whsec_…` in `.env` (currently empty)
+- Add Vercel env vars **before** merging (pushing `master` auto-deploys production)
+- Manual test cards: `4242 4242 4242 4242` (success), `4000 0000 0000 9995` (declined), `4000 0025 0000 3155` (3DS)
+- After completing, tick "Stripe billing + upgrade flow" and "Free tier limits enforced" in `context/project-overview.md`
 
 ## History
 
