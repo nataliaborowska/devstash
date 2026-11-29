@@ -8,7 +8,7 @@ import { EditorPreferencesForm } from "@/components/settings/editor-preferences-
 import { getBillingUser } from "@/lib/db/billing";
 import { getUserUsageStats } from "@/lib/db/items";
 import { getProfileUser } from "@/lib/db/users";
-import type { BillingPeriod } from "@/lib/homepage";
+import { parseBillingPeriod } from "@/lib/homepage";
 import { getUsageSummary } from "@/lib/usage-limits";
 
 interface SettingsPageProps {
@@ -40,7 +40,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   ]);
   if (!user || !billingUser) redirect("/sign-in");
 
-  const defaultInterval: BillingPeriod = upgrade === "yearly" ? "yearly" : "monthly";
+  const defaultInterval = parseBillingPeriod(upgrade);
 
   return (
     <div className="max-w-3xl mx-auto space-y-8">

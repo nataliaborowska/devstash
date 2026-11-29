@@ -347,10 +347,11 @@ export type ItemTypeWithCount = ItemType & { count: number }
 
 const SYSTEM_TYPE_ORDER = ["snippet", "prompt", "command", "note", "file", "image", "link"]
 
-export async function getItemTypesWithCounts(): Promise<ItemTypeWithCount[]> {
+/** System item types with the given user's item count for each, in sidebar order. */
+export async function getItemTypesWithCounts(userId: string): Promise<ItemTypeWithCount[]> {
   const types = await prisma.itemType.findMany({
     where: { isSystem: true },
-    include: { _count: { select: { items: true } } },
+    include: { _count: { select: { items: { where: { userId } } } } },
   })
 
   return types
@@ -371,24 +372,11 @@ export type UserUsageStats = {
 }
 
 export async function getUserUsageStats(userId: string): Promise<UserUsageStats> {
-  const [totalItems, totalCollections, types] = await Promise.all([
+  const [totalItems, totalCollections, itemTypes] = await Promise.all([
     prisma.item.count({ where: { userId } }),
     prisma.collection.count({ where: { userId } }),
-    prisma.itemType.findMany({
-      where: { isSystem: true },
-      include: { _count: { select: { items: { where: { userId } } } } },
-    }),
+    getItemTypesWithCounts(userId),
   ])
-
-  const itemTypes = types
-    .map((t) => ({
-      id: t.id,
-      name: t.name,
-      icon: t.icon,
-      color: t.color,
-      count: t._count.items,
-    }))
-    .sort((a, b) => SYSTEM_TYPE_ORDER.indexOf(a.name) - SYSTEM_TYPE_ORDER.indexOf(b.name))
 
   return { totalItems, totalCollections, itemTypes }
 }

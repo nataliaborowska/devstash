@@ -30,7 +30,7 @@ export default async function DashboardLayout({
   ] = await Promise.all([
     getSidebarUser(session.user.id),
     getEditorPreferences(session.user.id),
-    getItemTypesWithCounts(),
+    getItemTypesWithCounts(session.user.id),
     getFavoriteCollections(session.user.id),
     getNonFavoriteCollections(session.user.id),
     getCollectionOptions(session.user.id),

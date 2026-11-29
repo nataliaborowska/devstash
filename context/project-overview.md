@@ -247,7 +247,7 @@ model ItemTag {
 
 | Category | Choice | Docs |
 |---|---|---|
-| Framework | Next.js 15 (App Router, React 19) | [nextjs.org](https://nextjs.org/docs) |
+| Framework | Next.js 16 (App Router, React 19) | [nextjs.org](https://nextjs.org/docs) |
 | Language | TypeScript | [typescriptlang.org](https://www.typescriptlang.org/docs/) |
 | Database | Neon PostgreSQL | [neon.tech](https://neon.tech/docs) |
 | ORM | Prisma | [prisma.io/docs](https://www.prisma.io/docs) |
@@ -377,107 +377,60 @@ flowchart TD
 
 ```
 devstash/
-├── app/
-│   ├── (auth)/                        # Unauthenticated routes
-│   │   ├── login/
-│   │   │   └── page.tsx
-│   │   └── register/
-│   │       └── page.tsx
+├── src/
+│   ├── app/
+│   │   ├── page.tsx                   # Public marketing homepage
+│   │   ├── sign-in/ register/         # Auth pages
+│   │   ├── forgot-password/ reset-password/
+│   │   ├── dashboard/                 # App shell layout + dashboard page
+│   │   ├── items/[type]/              # Items list per type (paginated)
+│   │   ├── collections/               # Collections list + [id] detail
+│   │   ├── favorites/                 # Favorited items and collections
+│   │   ├── profile/                   # User info + usage stats
+│   │   ├── settings/                  # Editor preferences, billing, account
+│   │   ├── upgrade/                   # Free vs Pro plans → Stripe Checkout
+│   │   ├── api/
+│   │   │   ├── auth/[...nextauth]/    # Auth.js handler
+│   │   │   ├── auth/register/         # Registration
+│   │   │   ├── auth/verify-email/     # Email verification
+│   │   │   ├── items/[id]/            # Item detail for the drawer
+│   │   │   └── webhooks/stripe/       # Stripe subscription events
+│   │   ├── layout.tsx                 # Root layout (fonts, Toaster)
+│   │   └── globals.css                # Tailwind v4 theme (@theme)
 │   │
-│   ├── (dashboard)/                   # Authenticated app shell
-│   │   ├── layout.tsx                 # Sidebar + header wrapper
-│   │   ├── page.tsx                   # Redirects to /items
-│   │   ├── items/
-│   │   │   ├── page.tsx               # Main item grid/list
-│   │   │   └── [id]/
-│   │   │       └── page.tsx           # Item detail / editor
-│   │   ├── collections/
-│   │   │   ├── page.tsx
-│   │   │   └── [id]/
-│   │   │       └── page.tsx
-│   │   └── settings/
-│   │       └── page.tsx
-│   │
-│   ├── api/
-│   │   ├── auth/
-│   │   │   └── [...nextauth]/
-│   │   │       └── route.ts           # Auth.js handler
-│   │   ├── items/
-│   │   │   ├── route.ts               # GET (list), POST (create)
-│   │   │   └── [id]/
-│   │   │       └── route.ts           # GET, PATCH, DELETE
-│   │   ├── collections/
-│   │   │   ├── route.ts
-│   │   │   └── [id]/
-│   │   │       └── route.ts
-│   │   ├── tags/
-│   │   │   └── route.ts
-│   │   ├── upload/
-│   │   │   └── route.ts               # Signed URL generation for R2
-│   │   ├── ai/
-│   │   │   ├── tag/route.ts
-│   │   │   ├── summarize/route.ts
-│   │   │   ├── explain/route.ts
-│   │   │   └── optimize/route.ts
-│   │   └── webhooks/
-│   │       └── stripe/
-│   │           └── route.ts           # Stripe subscription events
-│   │
-│   ├── layout.tsx                     # Root layout (fonts, providers)
-│   └── globals.css
-│
-├── components/
-│   ├── ui/                            # shadcn/ui generated components
-│   ├── items/
-│   │   ├── item-card.tsx
-│   │   ├── item-grid.tsx
-│   │   ├── item-editor.tsx            # Full-screen create/edit form
-│   │   ├── item-type-badge.tsx
-│   │   └── item-actions.tsx           # Favorite, pin, delete menu
-│   ├── collections/
-│   │   ├── collection-card.tsx
-│   │   └── collection-picker.tsx
-│   ├── layout/
-│   │   ├── sidebar.tsx
-│   │   ├── sidebar-nav.tsx
-│   │   └── top-bar.tsx
-│   └── shared/
-│       ├── search-bar.tsx
-│       ├── tag-input.tsx
-│       ├── markdown-editor.tsx
-│       ├── code-block.tsx             # Syntax-highlighted display
-│       └── empty-state.tsx
-│
-├── lib/
-│   ├── prisma.ts                      # Prisma client singleton
-│   ├── auth.ts                        # Auth.js config + providers
-│   ├── openai.ts                      # OpenAI client
-│   ├── r2.ts                          # Cloudflare R2 client + helpers
-│   ├── stripe.ts                      # Stripe client + plan helpers
-│   └── utils.ts                       # cn(), formatters, etc.
-│
-├── hooks/
-│   ├── use-items.ts
-│   ├── use-collections.ts
-│   └── use-search.ts
-│
-├── types/
-│   └── index.ts                       # Shared TypeScript types / Prisma extensions
+│   ├── actions/                       # Server Actions (+ colocated *.test.ts)
+│   ├── components/
+│   │   ├── ui/                        # shadcn/ui generated components
+│   │   ├── auth/ billing/ collections/ dashboard/ favorites/
+│   │   ├── homepage/ items/ layout/ profile/ settings/
+│   │   └── shared/                    # Code + Markdown editors, pagination, logo
+│   ├── hooks/                         # useOptimisticToggle, useInView, ...
+│   ├── lib/
+│   │   ├── db/                        # Owner-scoped Prisma queries
+│   │   ├── validations/               # Zod schemas
+│   │   ├── prisma.ts                  # Prisma client singleton
+│   │   ├── stripe.ts                  # Stripe client + plan helpers
+│   │   └── utils.ts                   # cn(), etc.
+│   ├── types/                         # next-auth.d.ts
+│   ├── generated/prisma/              # Prisma 7 generated client
+│   ├── auth.ts / auth.config.ts       # Auth.js config + providers
+│   └── proxy.ts                       # Protected route redirects
 │
 ├── prisma/
 │   ├── schema.prisma
-│   └── seed.ts                        # Seeds system ItemTypes
-│
+│   ├── migrations/
+│   └── seed.ts                        # System ItemTypes + demo user data
+├── scripts/                           # delete-non-demo-users, test-db
 ├── public/
-├── .env.local
 ├── next.config.ts
-├── tailwind.config.ts
+├── prisma.config.ts
+├── vitest.config.mts
 └── package.json
 ```
 
 ### Key conventions
 
-- **Route groups** — `(auth)` and `(dashboard)` share layouts without affecting the URL.
+- **Shared app shell** — protected sections reuse the dashboard layout by re-exporting `src/app/dashboard/layout.tsx` from their own `layout.tsx`; each is also listed in `src/proxy.ts`.
 - **API routes vs Server Actions** — use Route Handlers for webhooks and file uploads; use Server Actions for simple form mutations (create item, toggle favorite).
 - **`lib/` singletons** — instantiate each external client once and import from `lib/`, never inline.
 - **`prisma/seed.ts`** — seeds the 7 system `ItemType` rows on first deploy so they are always present without manual SQL.
@@ -610,4 +563,4 @@ git switch -c lesson-03-items-crud
 
 ## Status
 
-> 🟢 **In Development** — auth (email + GitHub, email verification, password reset, rate limiting), items CRUD for text types, collections with multi-collection items, the code and Markdown editors, global search, favorites/pins, Stripe Pro billing, and free tier limits are in place; tags, file uploads, and AI features are next.
+> 🟢 **In Development** — auth (email + GitHub, email verification, password reset, rate limiting), items CRUD for text types, collections with multi-collection items, the code and Markdown editors, global search, favorites/pins, Stripe Pro billing with a `/upgrade` plans page, and free tier limits are in place; tags, file uploads, and AI features are next.

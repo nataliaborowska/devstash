@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/profile", "/settings", "/items", "/collections", "/favorites"];
+const PROTECTED_PREFIXES = ["/dashboard", "/profile", "/settings", "/items", "/collections", "/favorites", "/upgrade"];
 
 export const proxy = auth((req) => {
   const { pathname } = req.nextUrl;
@@ -12,5 +12,5 @@ export const proxy = auth((req) => {
 });
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/profile/:path*", "/settings/:path*", "/items/:path*", "/collections/:path*", "/favorites/:path*"],
+  matcher: ["/dashboard/:path*", "/profile/:path*", "/settings/:path*", "/items/:path*", "/collections/:path*", "/favorites/:path*", "/upgrade/:path*"],
 };

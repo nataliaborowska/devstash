@@ -8,6 +8,7 @@ import {
   getItemsByType,
   getFavoriteItems,
   getItemStats,
+  getItemTypesWithCounts,
   getPinnedItems,
   getRecentItems,
   getSearchItems,
@@ -26,7 +27,7 @@ vi.mock("@/lib/prisma", () => {
     deleteMany: vi.fn(),
     count: vi.fn(),
   };
-  const itemType = { findFirst: vi.fn() };
+  const itemType = { findFirst: vi.fn(), findMany: vi.fn() };
   const collection = { count: vi.fn() };
   // Interactive transactions run against the same mocked client.
   return {
@@ -561,5 +562,26 @@ describe("getRecentItems", () => {
     expect(mockFindMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { userId: "user-1" }, take: 10 })
     );
+  });
+});
+
+describe("getItemTypesWithCounts", () => {
+  it("counts only the user's items and returns types in sidebar order", async () => {
+    const mockFindMany = vi.mocked(prisma.itemType.findMany);
+    mockFindMany.mockResolvedValueOnce([
+      { id: "t-link", name: "link", icon: "Link", color: "#10b981", _count: { items: 2 } },
+      { id: "t-snippet", name: "snippet", icon: "Code", color: "#3b82f6", _count: { items: 5 } },
+    ] as never);
+
+    const types = await getItemTypesWithCounts("user-1");
+
+    expect(mockFindMany).toHaveBeenCalledWith({
+      where: { isSystem: true },
+      include: { _count: { select: { items: { where: { userId: "user-1" } } } } },
+    });
+    expect(types).toEqual([
+      { id: "t-snippet", name: "snippet", icon: "Code", color: "#3b82f6", count: 5 },
+      { id: "t-link", name: "link", icon: "Link", color: "#10b981", count: 2 },
+    ]);
   });
 });
