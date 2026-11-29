@@ -76,7 +76,7 @@ async function main() {
     create: {
       id: "seed-react-patterns",
       name: "React Patterns",
-      description: "Reusable React patterns and hooks",
+      description: "Reusable React patterns, hooks, and UI resources",
       userId: user.id,
     },
   })
@@ -342,14 +342,14 @@ Original code:
 
   await linkItems(aiWorkflows.id, ["seed-ai-1", "seed-ai-2", "seed-ai-3"])
 
-  // --- Collection: DevOps ---
+  // --- Collection: DevOps (deployment, links, and terminal commands) ---
   const devops = await prisma.collection.upsert({
     where: { id: "seed-devops" },
     update: {},
     create: {
       id: "seed-devops",
       name: "DevOps",
-      description: "Infrastructure and deployment resources",
+      description: "Infrastructure, deployment, and terminal commands",
       userId: user.id,
     },
   })
@@ -434,20 +434,6 @@ jobs:
         userId: user.id,
       },
     ],
-  })
-
-  await linkItems(devops.id, ["seed-do-1", "seed-do-2", "seed-do-3", "seed-do-4"])
-
-  // --- Collection: Terminal Commands ---
-  const terminalCmds = await prisma.collection.upsert({
-    where: { id: "seed-terminal-cmds" },
-    update: {},
-    create: {
-      id: "seed-terminal-cmds",
-      name: "Terminal Commands",
-      description: "Useful shell commands for everyday development",
-      userId: user.id,
-    },
   })
 
   await prisma.item.createMany({
@@ -555,20 +541,12 @@ npm cache clean --force`,
     ],
   })
 
-  await linkItems(terminalCmds.id, ["seed-tc-1", "seed-tc-2", "seed-tc-3", "seed-tc-4"])
+  await linkItems(devops.id, [
+    "seed-do-1", "seed-do-2", "seed-do-3", "seed-do-4",
+    "seed-tc-1", "seed-tc-2", "seed-tc-3", "seed-tc-4",
+  ])
 
-  // --- Collection: Design Resources ---
-  const designResources = await prisma.collection.upsert({
-    where: { id: "seed-design-resources" },
-    update: {},
-    create: {
-      id: "seed-design-resources",
-      name: "Design Resources",
-      description: "UI/UX resources and references",
-      userId: user.id,
-    },
-  })
-
+  // --- More React Patterns: design resources ---
   await prisma.item.createMany({
     skipDuplicates: true,
     data: [
@@ -611,7 +589,7 @@ npm cache clean --force`,
     ],
   })
 
-  await linkItems(designResources.id, ["seed-dr-1", "seed-dr-2", "seed-dr-3", "seed-dr-4"])
+  await linkItems(reactPatterns.id, ["seed-dr-1", "seed-dr-2", "seed-dr-3", "seed-dr-4"])
 
   console.log("Seed complete.")
 }
