@@ -48,7 +48,7 @@ function CreateCollectionForm({ onCreated, onPendingChange }: CreateCollectionFo
       onPendingChange(false);
 
       if (!result.success) {
-        toastActionError(result, (href) => router.push(href));
+        toastActionError(result);
         return;
       }
 

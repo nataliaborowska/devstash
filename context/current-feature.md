@@ -1,16 +1,25 @@
-# Current Feature
-
-<!-- Describe the current feature being worked on -->
+# Current Feature: Demo Seed Free Tier
 
 ## Status
 
+In Progress
+
 ## Goals
 
-<!-- Bullet points of what success looks like -->
+- Demo user seed data (`prisma/seed.ts`) has exactly 3 collections, matching the free tier limit (`FREE_COLLECTION_LIMIT`)
+- Demo user has fewer than 50 items (`FREE_ITEM_LIMIT`), so they stay under the free item limit and can still create items
+- Items from the removed collections are either dropped or moved into the remaining 3 collections (keeping a mix of snippets, prompts, commands, notes, and links)
+- The clear users script deletes every user except `demo@devstash.io` and then resets and re-seeds the demo user's content
+- Script run against the development database; demo user ends up with 3 collections and under 50 items
+- The "limit reached" toast's Upgrade button (New Item / New Collection dialogs) starts a monthly Stripe Checkout directly instead of going to `/settings#billing`
 
 ## Notes
 
-<!-- Additional context, constraints, or details from spec -->
+- Current seed: 5 collections (React Patterns, AI Workflows, DevOps, Terminal Commands, Design Resources) with ~17 items; demo user is `isPro: false`
+- Seed uses `upsert` for collections, so re-seeding alone won't remove the 2 dropped collections from the existing DB; the demo user's existing items, collections, and tags need to be cleared before re-seeding
+- Existing script: `scripts/delete-non-demo-users.ts` (dry run by default, `--confirm` to delete); it currently only deletes non-demo users and does not re-seed
+- Re-seed via `npm run db:seed` (`prisma db seed`) or by sharing the seed logic with the script
+- Run against the `development` Neon branch only; never production unless explicitly asked
 
 ## History
 

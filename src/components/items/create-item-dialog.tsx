@@ -104,7 +104,7 @@ function CreateItemForm({ itemTypes, initialType, onCreated }: CreateItemFormPro
       });
 
       if (!result.success) {
-        toastActionError(result, (href) => router.push(href));
+        toastActionError(result);
         return;
       }
 
