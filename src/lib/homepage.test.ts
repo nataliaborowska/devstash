@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getHomepageLinks, getUpgradeHref, NAV_ACTIONS, PRICING_PLANS } from "@/lib/homepage";
+import { getHomepageLinks, getUpgradeHref, NAV_ACTIONS, parseBillingPeriod, PRICING_PLANS } from "@/lib/homepage";
 
 function getPlan(id: "free" | "pro") {
   const plan = PRICING_PLANS.find((p) => p.id === id);
@@ -35,8 +35,8 @@ describe("NAV_ACTIONS", () => {
 
 describe("getUpgradeHref", () => {
   it("links to the Settings billing section with the period preselected", () => {
-    expect(getUpgradeHref("monthly")).toBe("/settings?upgrade=monthly#billing");
-    expect(getUpgradeHref("yearly")).toBe("/settings?upgrade=yearly#billing");
+    expect(getUpgradeHref("monthly")).toBe("/upgrade?period=monthly");
+    expect(getUpgradeHref("yearly")).toBe("/upgrade?period=yearly");
   });
 });
 
@@ -57,10 +57,10 @@ describe("getHomepageLinks", () => {
     expect(links.heroPrimary.href).toBe("/dashboard");
     expect(links.ctaPrimary.href).toBe("/dashboard");
     expect(links.plans.free.href).toBe("/dashboard");
-    expect(links.plans.pro.href).toBe("/settings?upgrade=monthly#billing");
+    expect(links.plans.pro.href).toBe("/upgrade?period=monthly");
     expect(links.plans.pro.periodHrefs).toEqual({
-      monthly: "/settings?upgrade=monthly#billing",
-      yearly: "/settings?upgrade=yearly#billing",
+      monthly: "/upgrade?period=monthly",
+      yearly: "/upgrade?period=yearly",
     });
   });
 
@@ -72,5 +72,18 @@ describe("getHomepageLinks", () => {
     expect(new Set(hrefs)).toEqual(
       new Set(["/#features", "/#pricing", "/sign-in", "/register", "/dashboard", "/settings"]),
     );
+  });
+});
+
+describe("parseBillingPeriod", () => {
+  it("returns yearly only for an exact yearly value", () => {
+    expect(parseBillingPeriod("yearly")).toBe("yearly");
+    expect(parseBillingPeriod("monthly")).toBe("monthly");
+  });
+
+  it("falls back to monthly for missing, invalid, or repeated values", () => {
+    expect(parseBillingPeriod(undefined)).toBe("monthly");
+    expect(parseBillingPeriod("YEARLY")).toBe("monthly");
+    expect(parseBillingPeriod(["yearly", "monthly"])).toBe("monthly");
   });
 });

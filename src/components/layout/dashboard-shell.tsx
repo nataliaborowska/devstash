@@ -44,7 +44,7 @@ export function DashboardShell({
         <CreateItemDialogProvider itemTypes={itemTypes}>
           <ItemDrawerProvider>
             <div className="flex flex-col h-screen">
-              <TopBar searchItems={searchItems} onMobileMenuOpen={() => setMobileOpen(true)} />
+              <TopBar searchItems={searchItems} isPro={user.isPro} onMobileMenuOpen={() => setMobileOpen(true)} />
 
               <div className="flex flex-1 min-h-0 overflow-hidden">
                 {/* Desktop sidebar */}

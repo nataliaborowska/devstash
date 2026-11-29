@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, Star } from "lucide-react";
+import { Menu, Sparkles, Star } from "lucide-react";
 import { CreateCollectionButton } from "@/components/collections/create-collection-dialog";
 import { CreateItemButton } from "@/components/items/create-item-dialog";
 import { GlobalSearch } from "@/components/layout/global-search";
@@ -15,10 +15,12 @@ const ICON_BUTTON = "size-11 shrink-0 md:size-8";
 
 interface TopBarProps {
   searchItems: SearchItem[];
+  /** Free users get an "Upgrade" link to /upgrade. */
+  isPro: boolean;
   onMobileMenuOpen?: () => void;
 }
 
-export function TopBar({ searchItems, onMobileMenuOpen }: TopBarProps) {
+export function TopBar({ searchItems, isPro, onMobileMenuOpen }: TopBarProps) {
   return (
     <header className="h-12 border-b border-border flex items-center gap-2 sm:gap-3 px-3 shrink-0">
       {/* Hamburger — mobile only */}
@@ -48,6 +50,17 @@ export function TopBar({ searchItems, onMobileMenuOpen }: TopBarProps) {
 
       {/* Actions */}
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        {!isPro && (
+          <Button
+            variant="ghost"
+            className={`${ICON_ONLY_BELOW_MD} text-violet-400 hover:text-violet-300`}
+            nativeButton={false}
+            render={<Link href="/upgrade" aria-label="Upgrade to Pro" title="Upgrade to Pro" />}
+          >
+            <Sparkles className="h-4 w-4" />
+            <span className="hidden md:inline">Upgrade</span>
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="icon"

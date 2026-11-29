@@ -113,6 +113,16 @@ export const AI_TAGS = ["react", "hooks", "typescript", "debounce", "performance
 
 export type BillingPeriod = "monthly" | "yearly";
 
+export const BILLING_PERIOD_OPTIONS: { value: BillingPeriod; label: string }[] = [
+  { value: "monthly", label: "Monthly" },
+  { value: "yearly", label: "Yearly" },
+];
+
+/** Reads a billing period from a query param, defaulting to monthly. */
+export function parseBillingPeriod(value: string | string[] | undefined): BillingPeriod {
+  return value === "yearly" ? "yearly" : "monthly";
+}
+
 export interface PlanPrice {
   amount: string;
   period: string;
@@ -186,11 +196,11 @@ export const NAV_ACTIONS = {
 } as const satisfies Record<string, HomepageLink>;
 
 export function getUpgradeHref(period: BillingPeriod): string {
-  return `/settings?upgrade=${period}#billing`;
+  return `/upgrade?period=${period}`;
 }
 
 // Where each homepage CTA goes, depending on whether the visitor is signed in.
-// Signed-in visitors upgrade from the Settings billing section with the chosen period preselected.
+// Signed-in visitors upgrade from the /upgrade page with the chosen period preselected.
 export function getHomepageLinks(isSignedIn: boolean): HomepageLinks {
   if (isSignedIn) {
     return {

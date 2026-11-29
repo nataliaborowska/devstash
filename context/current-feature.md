@@ -1,16 +1,28 @@
-# Current Feature
-
-<!-- Describe the current feature being worked on -->
+# Current Feature: Upgrade Page
 
 ## Status
 
+In Progress
+
 ## Goals
 
-<!-- Bullet points of what success looks like -->
+- Free users see a subtle ghost "Upgrade" button in the dashboard top bar (hidden for Pro users)
+- The button links to a new protected `/upgrade` page instead of going straight to Stripe Checkout
+- `/upgrade` shows Free vs Pro plan cards with features, like the homepage pricing section
+- Monthly ($8) / Yearly ($72) toggle; `?period=yearly` preselects yearly
+- The Pro card's Upgrade button starts Stripe Checkout for the selected period
+- Pro users visiting `/upgrade` are redirected to `/settings#billing`
+- Free users opening `/items/files` or `/items/images` are redirected to `/upgrade` (replaces the inline `ProUpgradeGate`)
 
 ## Notes
 
-<!-- Additional context, constraints, or details from spec -->
+- Reuses `PRICING_PLANS`, `Checklist`, and `createCheckoutSession`
+- Billing period toggle shared between `/upgrade` and the Settings billing section
+- `/upgrade/*` added to the proxy's protected routes; page uses the dashboard app shell
+- Homepage signed-in "Upgrade to Pro" links now go to `/upgrade?period=<period>` (`getUpgradeHref`)
+- Removed the now-unused `ProUpgradeGate` and `ProUpgradeButton`
+- Fixed `getItemTypesWithCounts` to take a `userId` (sidebar type counts were totals across all users); `getUserUsageStats` reuses it
+- `project-overview.md`: Next.js 16, project structure matches `src/`, no `tailwind.config.ts`, `/upgrade` in status
 
 ## History
 

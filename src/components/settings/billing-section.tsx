@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createCheckoutSession, createPortalSession, type BillingRedirectResult } from "@/actions/billing";
+import { BillingPeriodToggle } from "@/components/billing/billing-period-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PRICING_PLANS, type BillingPeriod } from "@/lib/homepage";
@@ -21,11 +22,6 @@ interface BillingSectionProps {
   defaultInterval: BillingPeriod;
   checkoutStatus: CheckoutStatus;
 }
-
-const INTERVAL_OPTIONS: { value: BillingPeriod; label: string }[] = [
-  { value: "monthly", label: "Monthly" },
-  { value: "yearly", label: "Yearly" },
-];
 
 const PRO_PRICES = PRICING_PLANS.find((plan) => plan.id === "pro")!.prices;
 const ROW_CLASS = "flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4";
@@ -68,30 +64,6 @@ function UsageRow({ label, stat }: { label: string; stat: UsageStat }) {
       <span className={cn("font-mono", stat.atLimit ? "font-medium text-amber-400" : "text-foreground")}>
         {stat.used} / {stat.limit}
       </span>
-    </div>
-  );
-}
-
-function IntervalToggle({ value, onChange }: { value: BillingPeriod; onChange: (value: BillingPeriod) => void }) {
-  return (
-    <div role="group" aria-label="Billing period" className="flex w-fit gap-1 rounded-full border border-border bg-background p-1">
-      {INTERVAL_OPTIONS.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={value === option.value}
-          onClick={() => onChange(option.value)}
-          className={cn(
-            "flex min-h-11 items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-colors sm:min-h-0",
-            value === option.value ? "bg-violet-600 text-white" : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          {option.label}
-          {option.value === "yearly" && (
-            <span className="rounded-full bg-emerald-500/15 px-1.5 text-xs text-emerald-400">Save 25%</span>
-          )}
-        </button>
-      ))}
     </div>
   );
 }
@@ -143,7 +115,7 @@ export function BillingSection({
       <UsageRow label="Items" stat={usage.items} />
       <UsageRow label="Collections" stat={usage.collections} />
       <div className={ROW_CLASS}>
-        <IntervalToggle value={interval} onChange={setBillingInterval} />
+        <BillingPeriodToggle value={interval} onChange={setBillingInterval} />
         <Button
           className={cn(BUTTON_CLASS, "bg-violet-600 text-white hover:bg-violet-500")}
           disabled={isPending}
