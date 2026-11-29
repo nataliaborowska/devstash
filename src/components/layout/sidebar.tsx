@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Star, ChevronDown, PanelLeft, PanelRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getTypeIcon } from "@/lib/icon-map";
+import { isProItemType } from "@/lib/pro-features";
 import { Badge } from "@/components/ui/badge";
 import { UserMenu } from "@/components/layout/user-menu";
 import type { ItemTypeWithCount } from "@/lib/db/items";
@@ -18,8 +19,6 @@ interface CollapsibleGroupProps {
   labelClassName?: string;
   children: React.ReactNode;
 }
-
-const PRO_TYPES = new Set(["file", "image"]);
 
 function CollapsibleGroup({ title, isOpen, onToggle, labelClassName, children }: CollapsibleGroupProps) {
   return (
@@ -91,7 +90,7 @@ export function SidebarContent({
                   <div className="flex items-center gap-2 min-w-0">
                     <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: type.color ?? undefined }} />
                     <span className="capitalize truncate">{type.name}s</span>
-                    {PRO_TYPES.has(type.name) && (
+                    {isProItemType(type.name) && (
                       <Badge
                         variant="outline"
                         className="h-4 shrink-0 px-1 text-[9px] font-semibold uppercase text-muted-foreground"

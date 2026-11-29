@@ -1,11 +1,13 @@
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { ProUpgradeGate } from "@/components/billing/pro-upgrade-gate";
 import { ItemCard } from "@/components/dashboard/item-card";
 import { CreateItemButton } from "@/components/items/create-item-dialog";
 import { Pagination } from "@/components/shared/pagination";
 import { TypeIcon } from "@/lib/icon-map";
 import { getPageHref, getTotalPages, ITEMS_PER_PAGE, parsePageParam } from "@/lib/pagination";
 import { getItemsByType, getSystemItemTypeBySlug } from "@/lib/db/items";
+import { canAccessItemType } from "@/lib/pro-features";
 import { isCreatableItemType } from "@/lib/validations/items";
 
 interface ItemsByTypePageProps {
@@ -22,6 +24,11 @@ export default async function ItemsByTypePage({ params, searchParams }: ItemsByT
 
   const itemType = await getSystemItemTypeBySlug(slug);
   if (!itemType) notFound();
+
+  // Free users get an upgrade page for Pro-only types, before any of their items are queried.
+  if (!canAccessItemType(itemType.name, session.user.isPro)) {
+    return <ProUpgradeGate title={slug} icon={itemType.icon} color={itemType.color} />;
+  }
 
   const page = parsePageParam(pageParam);
   const { data: items, total } = await getItemsByType(session.user.id, itemType.id, {
