@@ -1,28 +1,16 @@
-# Current Feature: Upgrade Page
+# Current Feature
+
+<!-- Describe the current feature being worked on -->
 
 ## Status
 
-In Progress
-
 ## Goals
 
-- Free users see a subtle ghost "Upgrade" button in the dashboard top bar (hidden for Pro users)
-- The button links to a new protected `/upgrade` page instead of going straight to Stripe Checkout
-- `/upgrade` shows Free vs Pro plan cards with features, like the homepage pricing section
-- Monthly ($8) / Yearly ($72) toggle; `?period=yearly` preselects yearly
-- The Pro card's Upgrade button starts Stripe Checkout for the selected period
-- Pro users visiting `/upgrade` are redirected to `/settings#billing`
-- Free users opening `/items/files` or `/items/images` are redirected to `/upgrade` (replaces the inline `ProUpgradeGate`)
+<!-- Bullet points of what success looks like -->
 
 ## Notes
 
-- Reuses `PRICING_PLANS`, `Checklist`, and `createCheckoutSession`
-- Billing period toggle shared between `/upgrade` and the Settings billing section
-- `/upgrade/*` added to the proxy's protected routes; page uses the dashboard app shell
-- Homepage signed-in "Upgrade to Pro" links now go to `/upgrade?period=<period>` (`getUpgradeHref`)
-- Removed the now-unused `ProUpgradeGate` and `ProUpgradeButton`
-- Fixed `getItemTypesWithCounts` to take a `userId` (sidebar type counts were totals across all users); `getUserUsageStats` reuses it
-- `project-overview.md`: Next.js 16, project structure matches `src/`, no `tailwind.config.ts`, `/upgrade` in status
+<!-- Additional context, constraints, or details from spec -->
 
 ## History
 
@@ -78,3 +66,4 @@ In Progress
 - **2026-11-28** — Stripe Phase 2 complete: `src/lib/billing.ts` (`syncSubscription` resolves the user via `findUserIdForCustomer` and writes `isPro`/customer id/subscription id, clearing the id on `canceled`/`incomplete_expired`; `syncSubscriptionById`; `HANDLED_EVENTS`; `handleStripeEvent` ignores unhandled types and non-subscription checkouts and always re-fetches the subscription); thin `POST /api/webhooks/stripe` (raw body + `constructEvent`, 400 on missing/invalid signature or secret, 500 on handler error so Stripe retries, outside the proxy matcher); `src/actions/billing.ts` with `createCheckoutSession` (rejects Pro, get-or-create Customer with `customer-create-<userId>` idempotency key, hosted subscription Checkout with `client_reference_id`, subscription metadata, promo codes, `AUTH_URL` success/cancel URLs), `createPortalSession`, and `syncCheckoutSession` (rejects other users' sessions); `createItem`/`createCollection` return `code: "LIMIT_REACHED"` at 50 items / 3 collections for free users, and the create dialogs show an error toast with an Upgrade action via `toastActionError` (`src/lib/upgrade-toast.ts`); `deleteAccount` cancels the Stripe subscription first and fails closed; `/settings` syncs on `checkout=success` then redirects to `?checkout=done#billing`, and a new client `BillingSection` (usage computed server-side with `getUsageSummary` since `usage-limits.ts` imports Prisma) shows Free usage rows, Monthly/Yearly toggle and Upgrade button, or Pro badge and Manage subscription, with one-time checkout toasts; homepage signed-in Pro CTA links to `/settings?upgrade=<period>#billing` (`getUpgradeHref`, `PlanLink.periodHrefs` used by `pricing-cards`); `isPro` added to `SidebarUser` with a PRO badge in the user menu; roadmap "Stripe billing + upgrade flow" and "Free tier limits enforced" checked off; Vercel env vars, production webhook, and Customer Portal config still to set up in Stripe/Vercel; unit tests for billing sync, billing actions, limit gating, account deletion, and homepage links
 - **2026-11-29** — Demo seed free tier complete: demo seed (`prisma/seed.ts`) merged from 5 to 3 collections to match `FREE_COLLECTION_LIMIT` (React Patterns now also holds the design links, DevOps the terminal commands, AI Workflows unchanged), 18 items total, well under `FREE_ITEM_LIMIT`; `scripts/delete-non-demo-users.ts --confirm` now deletes every non-demo user, clears the demo user's items/collections/tags (seed upserts can't remove stale rows), re-runs `npx prisma db seed`, and prints the demo user's counts (dry run by default); run against the development branch; the limit-reached toast's Upgrade button now calls `startProCheckout()` (`src/lib/upgrade-toast.ts`, monthly `createCheckoutSession`, loading toast, redirects to Stripe or shows an error) instead of navigating to `/settings#billing`, and `toastActionError` no longer takes a navigate callback; unit tests for the upgrade toast helpers
 - **2026-11-29** — Pro item types gate complete: free users visiting `/items/files` or `/items/images` (any `?page=N`) get an upgrade page instead of the list, checked via `session.user.isPro` after the type lookup and before any items are queried; Pro users and other types unchanged, unknown types still 404; new `ProUpgradeGate` (`src/components/billing/pro-upgrade-gate.tsx`: type icon with lock, PRO badge, $8/month or $72/year from `PRICING_PLANS`, Pro feature checklist, Back to dashboard, link to `/settings#billing` for yearly) and client `ProUpgradeButton` (`src/components/billing/pro-upgrade-button.tsx`, `startProCheckout` in a transition with a "Redirecting…" state); shared `PRO_ITEM_TYPES`, `isProItemType`, and `canAccessItemType` in `src/lib/pro-features.ts` replace the sidebar's hard-coded `PRO_TYPES`; free plan now gates images too, despite the overview's "Images only" uploads row; unit tests for the Pro feature helpers
+- **2026-11-29** — Upgrade page complete: free users see a subtle ghost "Upgrade" button (violet `Sparkles` icon, icon-only below `md`) in the dashboard `TopBar` (new `isPro` prop from `DashboardShell`, hidden for Pro) linking to a new protected `/upgrade` page (dashboard app shell via `src/app/upgrade/layout.tsx`, `loading.tsx` skeleton, `/upgrade/*` added to the proxy's protected routes; Pro users redirected to `/settings#billing`); client `UpgradePlans` (`src/components/billing/upgrade-plans.tsx`) shows Free vs Pro cards from `PRICING_PLANS` with the homepage `Checklist`, a Monthly ($8) / Yearly ($72) toggle (`?period=yearly` preselects via new `parseBillingPeriod` in `src/lib/homepage.ts`, also used by `/settings`), a disabled "Current plan" Free button, and a Pro button that calls `createCheckoutSession(period)` and redirects to Stripe; the Monthly/Yearly control is now a shared `BillingPeriodToggle` (`src/components/billing/billing-period-toggle.tsx`, `BILLING_PERIOD_OPTIONS`) also used by the Settings `BillingSection`; free users opening `/items/files` or `/items/images` are redirected to `/upgrade` (the inline `ProUpgradeGate` and `ProUpgradeButton` were removed); homepage signed-in Pro CTA now links to `/upgrade?period=<period>` (`getUpgradeHref`); fixed `getItemTypesWithCounts` to take a `userId` (sidebar per-type counts were totals across all users), reused by `getUserUsageStats`; `project-overview.md` updated (Next.js 16, project structure matches `src/`, no `tailwind.config.ts`, shared app shell convention, `/upgrade` in status); unit tests for `parseBillingPeriod`, upgrade links, and `getItemTypesWithCounts`
