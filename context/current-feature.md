@@ -1,16 +1,27 @@
-# Current Feature
-
-<!-- Describe the current feature being worked on -->
+# Current Feature: Pro Item Types Gate
 
 ## Status
 
+In Progress
+
 ## Goals
 
-<!-- Bullet points of what success looks like -->
+- Free users who visit `/items/files` or `/items/images` (including `?page=N`) see an upgrade page instead of the item list
+- Pro users see the normal files/images list, unchanged
+- The upgrade page explains that files and images are a Pro feature, shows the Pro plan (price, key benefits), and has an Upgrade button that starts Stripe Checkout (reusing `createCheckoutSession` / `startProCheckout`), plus a way back to the dashboard
+- No file/image items are queried or rendered for free users
+- Other item types (`/items/snippets`, etc.) are unaffected; unknown types still 404
+- The Pro-only type list is a single shared constant used by both the sidebar PRO badge and the page gate
+- Unit tests for any new or changed utilities
 
 ## Notes
 
-<!-- Additional context, constraints, or details from spec -->
+- Route: `src/app/items/[type]/page.tsx` (server component; resolves the slug with `getSystemItemTypeBySlug`, then `getItemsByType`); the gate goes after the type lookup and before the items query
+- Pro status: `session.user.isPro` is synced into the JWT via `getTokenUserState` in `src/auth.ts`; `getBillingUser` in `src/lib/db/billing.ts` reads it from the DB if a fresh value is needed
+- The sidebar already hard-codes `PRO_TYPES = new Set(["file", "image"])` in `src/components/layout/sidebar.tsx` for the PRO badge; move it to a shared lib constant
+- Upgrade flow pieces already exist: `createCheckoutSession` (`src/actions/billing.ts`), `startProCheckout` (`src/lib/upgrade-toast.ts`), `PRICING_PLANS` (`src/lib/homepage.ts`), and the Billing section on `/settings`
+- `loading.tsx` for `/items/[type]` shows an item-grid skeleton; it may briefly flash before the upgrade page, which is acceptable
+- The project overview's pricing table lists "Images only" uploads for Free, but the sidebar already marks Images as PRO and this feature gates both files and images for free users
 
 ## History
 
