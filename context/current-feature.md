@@ -1,14 +1,21 @@
 # Current Feature
 
-<!-- Describe the current feature being worked on -->
-
 ## Status
+
+In Progress — Language Select
 
 ## Goals
 
-<!-- Bullet points of what success looks like -->
+- Replace the free-text Language input with a dropdown of common languages in the New Item dialog and the item drawer's edit mode (snippet and command items)
+- Place the Language dropdown above the Content code editor
+- Selecting a language immediately updates syntax highlighting in the code editor as you type
+- A "None" option clears the language (snippets fall back to plain text, commands to shell)
+- Existing items with a language not in the list keep it as an extra option instead of losing it
 
 ## Notes
+
+- Option values are Monaco language ids (`typescript`, `shell`, ...); legacy free-text values are normalized via `toLanguageOptionValue` to preselect the matching option
+- Options and helpers live in `src/lib/code-language.ts`; the dropdown is a shared `LanguageSelect` component
 
 <!-- Additional context, constraints, or details from spec -->
 

@@ -16,6 +16,7 @@ import { toastActionError } from "@/lib/upgrade-toast";
 import { CollectionSelect } from "@/components/collections/collection-select";
 import { DetailSection } from "@/components/items/item-detail-sections";
 import { CodeEditor } from "@/components/shared/code-editor";
+import { LanguageSelect } from "@/components/shared/language-select";
 import { MarkdownEditor } from "@/components/shared/markdown-editor";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,7 +37,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { CODE_ITEM_TYPES, getFallbackCodeLanguage } from "@/lib/code-language";
+import { CODE_ITEM_TYPES, getFallbackCodeLanguage, getNoLanguageLabel } from "@/lib/code-language";
 import type { ItemType } from "@/lib/db/items";
 import { TypeIcon } from "@/lib/icon-map";
 import { cn } from "@/lib/utils";
@@ -157,6 +158,17 @@ function CreateItemForm({ itemTypes, initialType, onCreated }: CreateItemFormPro
         />
       </DetailSection>
 
+      {showLanguage && (
+        <DetailSection label="Language" htmlFor="new-item-language">
+          <LanguageSelect
+            id="new-item-language"
+            value={language}
+            onChange={setLanguage}
+            noneLabel={getNoLanguageLabel(type)}
+          />
+        </DetailSection>
+      )}
+
       {showContent && (
         <DetailSection label="Content" htmlFor={isCode ? undefined : "new-item-content"}>
           {isCode ? (
@@ -170,17 +182,6 @@ function CreateItemForm({ itemTypes, initialType, onCreated }: CreateItemFormPro
           ) : (
             <MarkdownEditor id="new-item-content" value={content} onChange={setContent} />
           )}
-        </DetailSection>
-      )}
-
-      {showLanguage && (
-        <DetailSection label="Language" htmlFor="new-item-language">
-          <Input
-            id="new-item-language"
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-            placeholder="e.g. typescript"
-          />
         </DetailSection>
       )}
 
