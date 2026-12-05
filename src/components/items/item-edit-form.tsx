@@ -9,11 +9,17 @@ import { CollectionSelect } from "@/components/collections/collection-select";
 import { DetailSection, ItemDatesSection } from "@/components/items/item-detail-sections";
 import type { ItemDetailData } from "@/components/items/item-drawer";
 import { CodeEditor } from "@/components/shared/code-editor";
+import { LanguageSelect } from "@/components/shared/language-select";
 import { MarkdownEditor } from "@/components/shared/markdown-editor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CODE_ITEM_TYPES, getFallbackCodeLanguage } from "@/lib/code-language";
+import {
+  CODE_ITEM_TYPES,
+  getFallbackCodeLanguage,
+  getNoLanguageLabel,
+  toLanguageOptionValue,
+} from "@/lib/code-language";
 import {
   CONTENT_ITEM_TYPES as CONTENT_TYPES,
   LANGUAGE_ITEM_TYPES as LANGUAGE_TYPES,
@@ -35,7 +41,7 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
   const [title, setTitle] = useState(item.title);
   const [description, setDescription] = useState(item.description ?? "");
   const [content, setContent] = useState(item.content ?? "");
-  const [language, setLanguage] = useState(item.language ?? "");
+  const [language, setLanguage] = useState(toLanguageOptionValue(item.language));
   const [url, setUrl] = useState(item.url ?? "");
   const [tags, setTags] = useState(item.tags.join(", "));
   const [collectionIds, setCollectionIds] = useState(item.collections.map((c) => c.id));
@@ -115,6 +121,17 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
           />
         </DetailSection>
 
+        {showLanguage && (
+          <DetailSection label="Language" htmlFor="item-language">
+            <LanguageSelect
+              id="item-language"
+              value={language}
+              onChange={setLanguage}
+              noneLabel={getNoLanguageLabel(typeName)}
+            />
+          </DetailSection>
+        )}
+
         {showContent && (
           <DetailSection label="Content" htmlFor={isCode ? undefined : "item-content"}>
             {isCode ? (
@@ -128,17 +145,6 @@ export function ItemEditForm({ item, onCancel, onSaved }: ItemEditFormProps) {
             ) : (
               <MarkdownEditor id="item-content" value={content} onChange={setContent} />
             )}
-          </DetailSection>
-        )}
-
-        {showLanguage && (
-          <DetailSection label="Language" htmlFor="item-language">
-            <Input
-              id="item-language"
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              placeholder="e.g. typescript"
-            />
           </DetailSection>
         )}
 
