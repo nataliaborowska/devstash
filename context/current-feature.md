@@ -1,21 +1,14 @@
 # Current Feature
 
-## Status
+<!-- Describe the current feature being worked on -->
 
-In Progress — Language Select
+## Status
 
 ## Goals
 
-- Replace the free-text Language input with a dropdown of common languages in the New Item dialog and the item drawer's edit mode (snippet and command items)
-- Place the Language dropdown above the Content code editor
-- Selecting a language immediately updates syntax highlighting in the code editor as you type
-- A "None" option clears the language (snippets fall back to plain text, commands to shell)
-- Existing items with a language not in the list keep it as an extra option instead of losing it
+<!-- Bullet points of what success looks like -->
 
 ## Notes
-
-- Option values are Monaco language ids (`typescript`, `shell`, ...); legacy free-text values are normalized via `toLanguageOptionValue` to preselect the matching option
-- Options and helpers live in `src/lib/code-language.ts`; the dropdown is a shared `LanguageSelect` component
 
 <!-- Additional context, constraints, or details from spec -->
 
@@ -74,3 +67,4 @@ In Progress — Language Select
 - **2026-11-29** — Demo seed free tier complete: demo seed (`prisma/seed.ts`) merged from 5 to 3 collections to match `FREE_COLLECTION_LIMIT` (React Patterns now also holds the design links, DevOps the terminal commands, AI Workflows unchanged), 18 items total, well under `FREE_ITEM_LIMIT`; `scripts/delete-non-demo-users.ts --confirm` now deletes every non-demo user, clears the demo user's items/collections/tags (seed upserts can't remove stale rows), re-runs `npx prisma db seed`, and prints the demo user's counts (dry run by default); run against the development branch; the limit-reached toast's Upgrade button now calls `startProCheckout()` (`src/lib/upgrade-toast.ts`, monthly `createCheckoutSession`, loading toast, redirects to Stripe or shows an error) instead of navigating to `/settings#billing`, and `toastActionError` no longer takes a navigate callback; unit tests for the upgrade toast helpers
 - **2026-11-29** — Pro item types gate complete: free users visiting `/items/files` or `/items/images` (any `?page=N`) get an upgrade page instead of the list, checked via `session.user.isPro` after the type lookup and before any items are queried; Pro users and other types unchanged, unknown types still 404; new `ProUpgradeGate` (`src/components/billing/pro-upgrade-gate.tsx`: type icon with lock, PRO badge, $8/month or $72/year from `PRICING_PLANS`, Pro feature checklist, Back to dashboard, link to `/settings#billing` for yearly) and client `ProUpgradeButton` (`src/components/billing/pro-upgrade-button.tsx`, `startProCheckout` in a transition with a "Redirecting…" state); shared `PRO_ITEM_TYPES`, `isProItemType`, and `canAccessItemType` in `src/lib/pro-features.ts` replace the sidebar's hard-coded `PRO_TYPES`; free plan now gates images too, despite the overview's "Images only" uploads row; unit tests for the Pro feature helpers
 - **2026-11-29** — Upgrade page complete: free users see a subtle ghost "Upgrade" button (violet `Sparkles` icon, icon-only below `md`) in the dashboard `TopBar` (new `isPro` prop from `DashboardShell`, hidden for Pro) linking to a new protected `/upgrade` page (dashboard app shell via `src/app/upgrade/layout.tsx`, `loading.tsx` skeleton, `/upgrade/*` added to the proxy's protected routes; Pro users redirected to `/settings#billing`); client `UpgradePlans` (`src/components/billing/upgrade-plans.tsx`) shows Free vs Pro cards from `PRICING_PLANS` with the homepage `Checklist`, a Monthly ($8) / Yearly ($72) toggle (`?period=yearly` preselects via new `parseBillingPeriod` in `src/lib/homepage.ts`, also used by `/settings`), a disabled "Current plan" Free button, and a Pro button that calls `createCheckoutSession(period)` and redirects to Stripe; the Monthly/Yearly control is now a shared `BillingPeriodToggle` (`src/components/billing/billing-period-toggle.tsx`, `BILLING_PERIOD_OPTIONS`) also used by the Settings `BillingSection`; free users opening `/items/files` or `/items/images` are redirected to `/upgrade` (the inline `ProUpgradeGate` and `ProUpgradeButton` were removed); homepage signed-in Pro CTA now links to `/upgrade?period=<period>` (`getUpgradeHref`); fixed `getItemTypesWithCounts` to take a `userId` (sidebar per-type counts were totals across all users), reused by `getUserUsageStats`; `project-overview.md` updated (Next.js 16, project structure matches `src/`, no `tailwind.config.ts`, shared app shell convention, `/upgrade` in status); unit tests for `parseBillingPeriod`, upgrade links, and `getItemTypesWithCounts`
+- **2026-12-05** — Language select complete: the free-text Language input in the New Item dialog and the item drawer's edit mode is now a shadcn `Select` dropdown (shared `LanguageSelect` in `src/components/shared/language-select.tsx`) placed above the Content code editor, so picking a language switches Monaco's syntax highlighting immediately while typing; 27 common languages in `CODE_LANGUAGE_OPTIONS` (values are Monaco ids, sorted by label) plus a "None" option labeled by its fallback (`getNoLanguageLabel`: "None (plain text)" for snippets, "None (shell)" for commands); existing languages are normalized with `toLanguageOptionValue` (aliases like `ts`/`bash` preselect TypeScript/Shell and are saved as the Monaco id) and unknown free-text values are kept as an extra option via `getCodeLanguageOptions`; unit tests for the new helpers
